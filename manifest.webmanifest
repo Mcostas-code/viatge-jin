@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "El viatge de la teva vida",
+  "short_name": "El meu viatge",
+  "description": "Un viatge interactiu on tots els somnis de la Jin es fan realitat.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#9B72CF",
+  "background_color": "#2D1B4E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

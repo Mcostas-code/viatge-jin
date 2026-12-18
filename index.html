@@ -1,0 +1,2311 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>El viatge de la teva vida</title>
+  <meta name="description" content="Un viatge interactiu i passaport de somnis fet per a la Jin." />
+  <meta property="og:title" content="El viatge de la teva vida" />
+  <meta property="og:description" content="Un viatge interactiu i passaport de somnis fet per a la Jin." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#9B72CF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="El meu viatge" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --lilac-100: #F3E8FF;
+      --lilac-200: #E9D8FD;
+      --lilac-300: #C8A2C8;
+      --lilac-500: #9B72CF;
+      --lilac-700: #6336A3;
+      --lilac-800: #4B2482;
+      --plum-900: #2D1B4E;
+      --surface: #FAF7FF;
+      --white: #FFFFFF;
+      --text-main: #2D1B4E;
+      --text-muted: #553482;
+      --shadow: 0 14px 34px rgba(24, 10, 48, 0.34);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --font-sans: 'SF Pro Rounded', ui-rounded, 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(155, 114, 207, 0.42) 0%, transparent 45%),
+        radial-gradient(circle at 86% 85%, rgba(200, 162, 200, 0.32) 0%, transparent 48%),
+        var(--plum-900);
+      background-attachment: fixed;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Top utility strip */
+    .utility-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 32px;
+      gap: 8px;
+      color: var(--lilac-200);
+      font-size: 0.8rem;
+    }
+
+    .offline-pill, .install-btn {
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgba(233, 216, 253, 0.35);
+      background: rgba(45, 27, 78, 0.75);
+      color: var(--white);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .install-btn {
+      cursor: pointer;
+      background: rgba(155, 114, 207, 0.35);
+    }
+
+    .install-btn:hover { background: rgba(155, 114, 207, 0.55); }
+
+    /* Screen container & transitions */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Shared cards & buttons */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(233, 216, 253, 0.7);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--white);
+    }
+
+    .topbar h1, .topbar h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid #FFFFFF;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px var(--lilac-500);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--lilac-700), var(--lilac-800));
+      color: var(--white);
+      box-shadow: 0 8px 18px rgba(75, 36, 130, 0.35);
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #7040B5, var(--lilac-700));
+    }
+
+    .btn-soft {
+      background: var(--lilac-200);
+      color: var(--plum-900);
+      border: 1.5px solid var(--lilac-300);
+    }
+
+    .btn-soft[aria-pressed="true"] {
+      background: var(--plum-900);
+      color: var(--white);
+      border-color: var(--plum-900);
+    }
+
+    .btn-back {
+      background: rgba(233, 216, 253, 0.18);
+      color: var(--white);
+      border: 1.5px solid rgba(233, 216, 253, 0.4);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .pill-badge {
+      background: var(--lilac-200);
+      color: var(--plum-900);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    /* ---------------- SCREEN 1: INVITATION ---------------- */
+    .invite-hero {
+      text-align: center;
+      color: var(--white);
+      padding: 6px 4px 2px;
+    }
+
+    .invite-hero .eyebrow {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--lilac-200);
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .invite-hero h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      font-weight: 900;
+    }
+
+    .envelope-stage {
+      perspective: 1000px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .envelope-btn {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 2.75;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      border-radius: 20px;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-btn:hover { transform: translateY(-3px); }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(160deg, #E9D8FD, #C8A2C8);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 2px solid #FFFFFF;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(155,114,207,0.28));
+      clip-path: polygon(0 28%, 50% 64%, 100% 28%, 100% 100%, 0 100%);
+      z-index: 3;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #D9BFFF, #B78CE2);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.34, 1.4, 0.64, 1);
+      z-index: 4;
+      border-top: 2px solid #FFFFFF;
+    }
+
+    .envelope-seal {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--plum-900);
+      color: var(--lilac-200);
+      border: 3px solid var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 6px 14px rgba(45, 27, 78, 0.35);
+      z-index: 5;
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .envelope-btn.opened .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .envelope-btn.opened .envelope-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    .envelope-hint {
+      color: var(--lilac-200);
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    /* Boarding Pass */
+    .boarding-pass {
+      display: none;
+      width: 100%;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      animation: ticketSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .boarding-pass.visible { display: block; }
+
+    @keyframes ticketSlide {
+      from { opacity: 0; transform: translateY(24px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .bp-header {
+      background: linear-gradient(135deg, var(--lilac-700), var(--plum-900));
+      color: var(--white);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+    }
+
+    .bp-body { padding: 18px; }
+
+    .bp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .bp-field-full { margin-bottom: 14px; }
+
+    .bp-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .bp-val {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--plum-900);
+    }
+
+    .bp-val.big { font-size: 1.32rem; }
+
+    .bp-tear {
+      position: relative;
+      border-top: 2px dashed var(--lilac-300);
+      margin: 4px 0 14px;
+    }
+
+    .bp-tear::before, .bp-tear::after {
+      content: "";
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--plum-900);
+    }
+
+    .bp-tear::before { left: -28px; }
+    .bp-tear::after { right: -28px; }
+
+    .barcode {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 2.5px;
+      height: 36px;
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .barcode span {
+      background: var(--plum-900);
+      border-radius: 1px;
+      display: block;
+    }
+
+    .bp-code {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    /* ---------------- SCREEN 2: ROUTE MAP ---------------- */
+    .map-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .flight-track {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-left: 16px;
+    }
+
+    .flight-track::before {
+      content: "";
+      position: absolute;
+      left: 33px;
+      top: 28px;
+      bottom: 28px;
+      width: 3px;
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--lilac-500) 0 8px,
+        transparent 8px 16px
+      );
+      z-index: 0;
+    }
+
+    .stop-node {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--white);
+      border: 2px solid var(--lilac-200);
+      border-radius: 18px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stop-node:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--lilac-500);
+      box-shadow: 0 8px 18px rgba(155, 114, 207, 0.22);
+    }
+
+    .stop-node.unlocked {
+      border-color: var(--lilac-500);
+      background: linear-gradient(135deg, #FFFFFF, #F5EEFF);
+    }
+
+    .stop-node.completed {
+      border-color: var(--lilac-700);
+      background: var(--lilac-100);
+    }
+
+    .stop-node:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #F3EFFA;
+    }
+
+    .stop-pin {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      background: var(--lilac-200);
+      color: var(--plum-900);
+      border: 2px solid var(--white);
+      box-shadow: 0 3px 8px rgba(45, 27, 78, 0.14);
+    }
+
+    .stop-node.completed .stop-pin {
+      background: var(--lilac-700);
+      color: var(--white);
+    }
+
+    .stop-info { flex: 1; min-width: 0; }
+
+    .stop-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--plum-900);
+      margin: 0 0 2px;
+    }
+
+    .stop-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .ink-stamp {
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--lilac-800);
+      border: 2px solid var(--lilac-700);
+      border-radius: 8px;
+      padding: 3px 7px;
+      transform: rotate(-7deg);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+
+    /* ---------------- SCREEN 3: STOP 1 ROOM ---------------- */
+    .room-frame {
+      background: var(--plum-900);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      border: 2px solid var(--lilac-300);
+    }
+
+    .room-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    .room-el {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .room-el:hover { filter: brightness(1.04); }
+    .room-el.selected {
+      filter: drop-shadow(0 0 4px #2D1B4E);
+    }
+
+    .fairy-bulb {
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    .fairy-off .fairy-bulb { opacity: 0.22; }
+    .fairy-off .fairy-glow { opacity: 0; }
+    .fairy-on .fairy-glow {
+      animation: twinkle 1.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
+    }
+
+    .shade-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .shade-btn {
+      flex: 1;
+      height: 36px;
+      border-radius: 12px;
+      border: 2.5px solid var(--white);
+      box-shadow: 0 2px 8px rgba(45, 27, 78, 0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .shade-btn.active {
+      transform: translateY(-2px) scale(1.07);
+      border-color: var(--plum-900);
+      box-shadow: 0 4px 12px rgba(45, 27, 78, 0.35);
+    }
+
+    .room-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .room-actions .btn { padding: 10px 12px; font-size: 0.86rem; }
+
+    /* ---------------- SCREEN 4: STOP 2 WORLD ---------------- */
+    .passport-strip {
+      background: var(--plum-900);
+      color: var(--white);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .passport-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .p-stamp {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(233, 216, 253, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      opacity: 0.4;
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    }
+
+    .p-stamp.stamped {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--lilac-200);
+      background: rgba(155, 114, 207, 0.45);
+      transform: scale(1.06);
+    }
+
+    .country-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .flip-card {
+      background: none;
+      border: none;
+      padding: 0;
+      perspective: 900px;
+      cursor: pointer;
+      height: 168px;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 2px solid var(--lilac-300);
+    }
+
+    .flip-front {
+      background: linear-gradient(155deg, var(--lilac-100), var(--lilac-200));
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .flip-front .flag { font-size: 2.3rem; line-height: 1; }
+    .flip-front .cname { font-size: 1rem; font-weight: 900; color: var(--plum-900); }
+    .flip-front .ctap { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+
+    .flip-back {
+      background: var(--white);
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      border-color: var(--lilac-700);
+    }
+
+    .flip-back .c-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 0.88rem;
+      color: var(--plum-900);
+      border-bottom: 1px solid var(--lilac-200);
+      padding-bottom: 4px;
+    }
+
+    .flip-back p {
+      margin: 2px 0;
+      font-size: 0.72rem;
+      line-height: 1.28;
+      color: var(--text-main);
+    }
+
+    .flip-back strong { color: var(--lilac-800); }
+
+    /* ---------------- SCREEN 5: STOP 3 MUAY THAI ---------------- */
+    .mt-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .mt-timer-box {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+    }
+
+    .mt-timer-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .mt-time-text {
+      font-size: 2.45rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--plum-900);
+      line-height: 1;
+    }
+
+    .mt-phase {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--lilac-800);
+    }
+
+    .combo-stage {
+      width: 100%;
+      min-height: 94px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--plum-900), var(--lilac-800));
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 14px;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .combo-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--lilac-200);
+      font-weight: 800;
+    }
+
+    .combo-text {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .combo-pop { animation: popCombo 0.25s ease; }
+
+    @keyframes popCombo {
+      0% { transform: scale(0.92); opacity: 0.6; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .mt-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* ---------------- SCREEN 6: STOP 4 ANIMATOR ---------------- */
+    .id-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #2D1B4E, #4B2482);
+      color: var(--white);
+      border-radius: 20px;
+      padding: 14px 16px;
+      border: 2px solid var(--lilac-300);
+      position: relative;
+    }
+
+    .id-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--lilac-200);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid var(--white);
+    }
+
+    .id-meta h3 { margin: 2px 0; font-size: 1.2rem; font-weight: 900; }
+    .id-meta p { margin: 0; font-size: 0.85rem; color: var(--lilac-200); font-weight: 700; }
+    .id-tag {
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--lilac-300);
+      font-weight: 800;
+    }
+
+    .lesson-title {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--plum-900);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canvas-box {
+      width: 100%;
+      background: var(--white);
+      border: 2px solid var(--lilac-300);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bounce-canvas {
+      width: 100%;
+      height: 148px;
+      display: block;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--lilac-700);
+    }
+
+    .flipbook-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 2.8;
+      background: var(--white);
+      border: 2px solid var(--lilac-300);
+      border-radius: 16px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .flipbook-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #onion-canvas { pointer-events: none; opacity: 0.26; }
+    #draw-canvas { cursor: crosshair; touch-action: none; }
+
+    .frame-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .frame-tab {
+      border: 1.5px solid var(--lilac-300);
+      background: var(--lilac-100);
+      color: var(--plum-900);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .frame-tab.active {
+      background: var(--plum-900);
+      color: var(--white);
+      border-color: var(--plum-900);
+    }
+
+    .flipbook-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .flipbook-tools .btn {
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      flex: 1;
+    }
+
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid var(--white);
+      box-shadow: 0 0 0 1.5px var(--lilac-300);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-dot.active { box-shadow: 0 0 0 2.5px var(--plum-900); }
+
+    /* ---------------- SCREEN 7: FINALE ---------------- */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+      display: none;
+    }
+
+    #confetti-canvas.active { display: block; }
+
+    .finale-message {
+      font-size: 1.02rem;
+      line-height: 1.58;
+      color: var(--plum-900);
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(160deg, #FFFFFF, #F5ECFF);
+      padding: 18px;
+      border-radius: 18px;
+      border: 2px solid var(--lilac-300);
+    }
+
+    .final-stamps-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .final-stamp-card {
+      border: 2px dashed var(--lilac-700);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      background: var(--lilac-100);
+      transform: rotate(-1.5deg);
+    }
+
+    .final-stamp-card:nth-child(even) { transform: rotate(1.5deg); }
+    .final-stamp-card .fs-icon { font-size: 1.5rem; display: block; margin-bottom: 3px; }
+    .final-stamp-card .fs-label { font-size: 0.78rem; font-weight: 900; color: var(--plum-900); }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .flip-inner { transition: none !important; }
+      .flip-card.flipped .flip-front { display: none; }
+      .flip-card:not(.flipped) .flip-back { display: none; }
+      .flip-card.flipped .flip-back { transform: none; }
+    }
+    /* L'atribut hidden ha de guanyar sempre al display dels botons */
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <div class="utility-bar">
+      <span id="offline-indicator" class="offline-pill" hidden>Sense connexió · Mode local</span>
+      <span id="spacer-util"></span>
+      <button id="install-btn" class="install-btn" type="button" hidden>📲 Instal·lar app</button>
+    </div>
+
+    <!-- 1. INVITACIÓ -->
+    <section id="screen-invite" class="screen active" aria-labelledby="invite-title">
+      <header class="invite-hero">
+        <p class="eyebrow">✦ Invitació especial ✦</p>
+        <h1 id="invite-title">El viatge de la teva vida</h1>
+      </header>
+
+      <div class="envelope-stage">
+        <button id="envelope-btn" class="envelope-btn" type="button" aria-label="Obrir el sobre de la invitació" aria-expanded="false">
+          <div class="envelope-body">
+            <div class="envelope-pocket"></div>
+            <div class="envelope-flap"></div>
+            <div class="envelope-seal" aria-hidden="true">💜</div>
+          </div>
+        </button>
+        <p id="envelope-hint" class="envelope-hint">Toca el sobre per obrir el teu bitllet ✨</p>
+
+        <article id="boarding-pass" class="boarding-pass" aria-label="Targeta d'embarcament">
+          <div class="bp-header">
+            <span>✦ SOMNIS AIRLINES</span>
+            <span>VOL VN-2026 ✈️</span>
+          </div>
+          <div class="bp-body">
+            <div class="bp-field-full">
+              <span class="bp-label">Passatgera</span>
+              <span class="bp-val big">Jin</span>
+            </div>
+            <div class="bp-field-full">
+              <span class="bp-label">Destinació</span>
+              <span class="bp-val">Els teus somnis</span>
+            </div>
+            <div class="bp-row">
+              <div>
+                <span class="bp-label">Porta</span>
+                <span class="bp-val">J-04</span>
+              </div>
+              <div>
+                <span class="bp-label">Seient</span>
+                <span class="bp-val">1A · Finestra</span>
+              </div>
+            </div>
+            <div class="bp-tear" aria-hidden="true"></div>
+            <div id="barcode" class="barcode" aria-hidden="true"></div>
+            <div class="bp-code">JIN • SOMNIS • 4 PARADES</div>
+            <button id="board-btn" class="btn btn-primary" type="button">Embarcar ✈️</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. MAPA DE RUTA -->
+    <section id="screen-map" class="screen" aria-labelledby="map-title">
+      <div class="topbar">
+        <button class="btn-back" type="button" data-go="invite">← Bitllet</button>
+        <h2 id="map-title">Mapa del viatge</h2>
+        <span id="map-progress-pill" class="pill-badge">0 / 4</span>
+      </div>
+
+      <div class="map-container">
+        <p style="margin:0;font-size:0.88rem;color:var(--text-muted);font-weight:700;">
+          Cada parada desbloqueja la següent i afegeix un segell al teu passaport.
+        </p>
+
+        <div class="flight-track">
+          <button class="stop-node" type="button" data-stop="1">
+            <span class="stop-pin" aria-hidden="true">🛏️</span>
+            <div class="stop-info">
+              <p class="stop-title">1. La teva habitació</p>
+              <p class="stop-sub">Pinta el teu refugi lila i encén les llums</p>
+            </div>
+            <span class="stop-badge"></span>
+          </button>
+
+          <button class="stop-node" type="button" data-stop="2">
+            <span class="stop-pin" aria-hidden="true">🌍</span>
+            <div class="stop-info">
+              <p class="stop-title">2. Volta al món</p>
+              <p class="stop-sub">6 països per descobrir i segellar</p>
+            </div>
+            <span class="stop-badge"></span>
+          </button>
+
+          <button class="stop-node" type="button" data-stop="3">
+            <span class="stop-pin" aria-hidden="true">🥊</span>
+            <div class="stop-info">
+              <p class="stop-title">3. Muay Thai</p>
+              <p class="stop-sub">3 assalts de 30 s amb combos en directe</p>
+            </div>
+            <span class="stop-badge"></span>
+          </button>
+
+          <button class="stop-node" type="button" data-stop="4">
+            <span class="stop-pin" aria-hidden="true">🎬</span>
+            <div class="stop-info">
+              <p class="stop-title">4. Animadora a Pixar</p>
+              <p class="stop-sub">Dia 1 a l'estudi d'animació</p>
+            </div>
+            <span class="stop-badge"></span>
+          </button>
+        </div>
+
+        <button id="map-finale-btn" class="btn btn-primary" type="button" hidden>
+          Veure el missatge final 💜
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. PARADA 1: LA TEVA HABITACIÓ -->
+    <section id="screen-stop1" class="screen" aria-labelledby="stop1-title">
+      <div class="topbar">
+        <button class="btn-back" type="button" data-go="map">← Mapa</button>
+        <h2 id="stop1-title">1. La teva habitació</h2>
+        <span class="pill-badge">🛏️ Lila</span>
+      </div>
+
+      <div class="card">
+        <div class="room-frame">
+          <svg id="room-svg" class="room-svg fairy-on" viewBox="0 0 360 255" role="img" aria-label="Habitació interactiva de la Jin. Toca qualsevol element per canviar-li el color.">
+            <!-- Parets -->
+            <g id="el-walls" class="room-el" data-part="walls" tabindex="0" role="button" aria-label="Parets de l'habitació">
+              <rect x="0" y="0" width="360" height="205" fill="#E9D8FD" />
+              <rect x="0" y="205" width="360" height="50" fill="#D6BCFA" />
+              <line x1="0" y1="205" x2="360" y2="205" stroke="#2D1B4E" stroke-width="2.5" />
+            </g>
+
+            <!-- Finestra -->
+            <g id="el-window" class="room-el" data-part="window" tabindex="0" role="button" aria-label="Finestra">
+              <rect x="26" y="34" width="94" height="86" rx="10" fill="#C8A2C8" stroke="#2D1B4E" stroke-width="2.5" />
+              <rect x="34" y="42" width="78" height="70" rx="6" fill="#2D1B4E" />
+              <!-- Lluna i estrelles -->
+              <circle cx="58" cy="64" r="11" fill="#F3E8FF" />
+              <circle cx="63" cy="61" r="9" fill="#2D1B4E" />
+              <circle cx="88" cy="57" r="2.2" fill="#FFFFFF" />
+              <circle cx="96" cy="76" r="1.8" fill="#E9D8FD" />
+              <circle cx="52" cy="92" r="2" fill="#E9D8FD" />
+              <line x1="73" y1="42" x2="73" y2="112" stroke="#C8A2C8" stroke-width="2.5" />
+              <line x1="34" y1="78" x2="112" y2="78" stroke="#C8A2C8" stroke-width="2.5" />
+            </g>
+
+            <!-- Pòster -->
+            <g id="el-poster" class="room-el" data-part="poster" tabindex="0" role="button" aria-label="Pòster">
+              <rect x="148" y="38" width="66" height="82" rx="6" fill="#9B72CF" stroke="#2D1B4E" stroke-width="2.5" />
+              <rect x="155" y="45" width="52" height="68" rx="3" fill="#FAF7FF" />
+              <!-- Dibuix original d'estrella fugissera -->
+              <path d="M181 58 L185 69 L196 69 L187 76 L190 87 L181 80 L172 87 L175 76 L166 69 L177 69 Z" fill="#9B72CF" />
+              <path d="M164 100 Q181 90 198 100" fill="none" stroke="#2D1B4E" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Llit -->
+            <g id="el-bed" class="room-el" data-part="bed" tabindex="0" role="button" aria-label="Llit">
+              <!-- Capçal -->
+              <rect x="16" y="136" width="16" height="78" rx="6" fill="#5B378A" stroke="#2D1B4E" stroke-width="2.5" />
+              <rect x="150" y="160" width="12" height="54" rx="4" fill="#5B378A" stroke="#2D1B4E" stroke-width="2.5" />
+              <!-- Matalàs i manta -->
+              <rect x="28" y="162" width="126" height="36" rx="10" fill="#C8A2C8" stroke="#2D1B4E" stroke-width="2.5" />
+              <rect x="64" y="162" width="90" height="36" rx="10" fill="#9B72CF" stroke="#2D1B4E" stroke-width="2.5" />
+              <!-- Coixí -->
+              <rect x="32" y="148" width="32" height="18" rx="7" fill="#FAF7FF" stroke="#2D1B4E" stroke-width="2.2" />
+            </g>
+
+            <!-- Escriptori -->
+            <g id="el-desk" class="room-el" data-part="desk" tabindex="0" role="button" aria-label="Escriptori">
+              <rect x="196" y="152" width="136" height="13" rx="5" fill="#C8A2C8" stroke="#2D1B4E" stroke-width="2.5" />
+              <rect x="204" y="165" width="11" height="49" rx="3" fill="#9B72CF" stroke="#2D1B4E" stroke-width="2.2" />
+              <rect x="312" y="165" width="11" height="49" rx="3" fill="#9B72CF" stroke="#2D1B4E" stroke-width="2.2" />
+              <!-- Quadern d'esbossos -->
+              <rect x="234" y="142" width="44" height="10" rx="2" fill="#FAF7FF" stroke="#2D1B4E" stroke-width="2" />
+              <line x1="256" y1="142" x2="256" y2="152" stroke="#2D1B4E" stroke-width="1.5" />
+            </g>
+
+            <!-- Llum -->
+            <g id="el-lamp" class="room-el" data-part="lamp" tabindex="0" role="button" aria-label="Llum de taula">
+              <rect x="288" y="144" width="24" height="8" rx="4" fill="#5B378A" stroke="#2D1B4E" stroke-width="2" />
+              <path d="M300 144 L308 116 L292 104" fill="none" stroke="#2D1B4E" stroke-width="3" stroke-linecap="round" />
+              <path d="M278 108 L302 96 L306 116 Z" fill="#E9D8FD" stroke="#2D1B4E" stroke-width="2.2" stroke-linejoin="round" />
+              <circle cx="288" cy="116" r="6" fill="#FFF5C0" opacity="0.75" />
+            </g>
+
+            <!-- Planta -->
+            <g id="el-plant" class="room-el" data-part="plant" tabindex="0" role="button" aria-label="Planta">
+              <path d="M204 134 L224 134 L220 152 L208 152 Z" fill="#9B72CF" stroke="#2D1B4E" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M214 134 C205 122 195 122 196 112 C204 114 211 122 214 134 Z" fill="#68A379" stroke="#2D1B4E" stroke-width="1.8" />
+              <path d="M214 134 C212 118 214 106 221 102 C224 112 220 124 214 134 Z" fill="#7EC492" stroke="#2D1B4E" stroke-width="1.8" />
+              <path d="M214 134 C222 124 231 122 232 114 C224 114 218 122 214 134 Z" fill="#68A379" stroke="#2D1B4E" stroke-width="1.8" />
+            </g>
+
+            <!-- Llums de fada -->
+            <g id="fairy-lights" aria-hidden="true">
+              <path d="M12 14 Q90 36 180 16 Q270 38 348 14" fill="none" stroke="#2D1B4E" stroke-width="2" />
+              <g class="fairy-glow">
+                <circle cx="48" cy="23" r="10" fill="#FDE68A" opacity="0.55" />
+                <circle cx="96" cy="26" r="10" fill="#E9D8FD" opacity="0.65" />
+                <circle cx="144" cy="21" r="10" fill="#FDE68A" opacity="0.55" />
+                <circle cx="216" cy="22" r="10" fill="#FDE68A" opacity="0.55" />
+                <circle cx="264" cy="27" r="10" fill="#E9D8FD" opacity="0.65" />
+                <circle cx="312" cy="22" r="10" fill="#FDE68A" opacity="0.55" />
+              </g>
+              <g class="fairy-bulb">
+                <circle cx="48" cy="23" r="4.2" fill="#FEF08A" stroke="#2D1B4E" stroke-width="1.2" />
+                <circle cx="96" cy="26" r="4.2" fill="#F3E8FF" stroke="#2D1B4E" stroke-width="1.2" />
+                <circle cx="144" cy="21" r="4.2" fill="#FEF08A" stroke="#2D1B4E" stroke-width="1.2" />
+                <circle cx="216" cy="22" r="4.2" fill="#FEF08A" stroke="#2D1B4E" stroke-width="1.2" />
+                <circle cx="264" cy="27" r="4.2" fill="#F3E8FF" stroke="#2D1B4E" stroke-width="1.2" />
+                <circle cx="312" cy="22" r="4.2" fill="#FEF08A" stroke="#2D1B4E" stroke-width="1.2" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <p id="room-selected-label" style="margin:10px 0 4px;font-size:0.86rem;font-weight:800;color:var(--plum-900);">
+          Element seleccionat: Llit · Tria un to lila:
+        </p>
+
+        <div id="shade-bar" class="shade-bar" role="group" aria-label="6 tons de lila"></div>
+
+        <div class="room-actions">
+          <button id="fairy-toggle-btn" class="btn btn-soft" type="button" aria-pressed="true">✨ Llums de fada</button>
+          <button id="all-lilac-btn" class="btn btn-soft" type="button">🎨 Tot lila</button>
+        </div>
+
+        <button id="stop1-done-btn" class="btn btn-primary" type="button">Guardar i segellar parada ✓</button>
+      </div>
+    </section>
+
+    <!-- 4. PARADA 2: VOLTA AL MÓN -->
+    <section id="screen-stop2" class="screen" aria-labelledby="stop2-title">
+      <div class="topbar">
+        <button class="btn-back" type="button" data-go="map">← Mapa</button>
+        <h2 id="stop2-title">2. Volta al món</h2>
+        <span id="world-count-pill" class="pill-badge">0 / 6</span>
+      </div>
+
+      <div class="passport-strip" aria-label="Segells del passaport mundial">
+        <span style="font-size:0.8rem;font-weight:800;">Passaport</span>
+        <div id="passport-dots" class="passport-dots"></div>
+      </div>
+
+      <div id="country-grid" class="country-grid"></div>
+
+      <button id="stop2-done-btn" class="btn btn-primary" type="button" hidden>
+        Passaport complet! Següent parada →
+      </button>
+    </section>
+
+    <!-- 5. PARADA 3: MUAY THAI -->
+    <section id="screen-stop3" class="screen" aria-labelledby="stop3-title">
+      <div class="topbar">
+        <button class="btn-back" type="button" data-go="map">← Mapa</button>
+        <h2 id="stop3-title">3. Muay Thai</h2>
+        <span class="pill-badge">🥊 3×30s</span>
+      </div>
+
+      <div class="card">
+        <div class="mt-ring-wrap">
+          <div id="mt-phase" class="mt-phase">Assalt 1 / 3</div>
+          <div class="mt-timer-box">
+            <svg class="mt-timer-svg" viewBox="0 0 160 160" width="176" height="176" aria-hidden="true">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="#E9D8FD" stroke-width="12" />
+              <circle id="mt-progress-circle" cx="80" cy="80" r="68" fill="none" stroke="#6336A3" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="427.26" stroke-dashoffset="0" />
+            </svg>
+            <div id="mt-timer" class="mt-time-text" aria-live="off">00:30</div>
+          </div>
+
+          <div class="combo-stage" aria-live="polite">
+            <span class="combo-label">Combo actual</span>
+            <span id="mt-combo" class="combo-text">Prepara la guàrdia! 🥊</span>
+          </div>
+        </div>
+
+        <div class="mt-controls">
+          <button id="mt-start-btn" class="btn btn-primary" type="button">Començar ▶</button>
+          <button id="mt-reset-btn" class="btn btn-soft" type="button">Reiniciar ↺</button>
+        </div>
+
+        <button id="mt-done-btn" class="btn btn-soft" type="button" style="width:100%;margin-top:8px;">
+          Fet ✓ (Segellar parada)
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. PARADA 4: ANIMADORA A PIXAR -->
+    <section id="screen-stop4" class="screen" aria-labelledby="stop4-title">
+      <div class="topbar">
+        <button class="btn-back" type="button" data-go="map">← Mapa</button>
+        <h2 id="stop4-title">4. Dia 1 a l'estudi</h2>
+        <span class="pill-badge">🎬 Estudi</span>
+      </div>
+
+      <div class="id-badge" aria-label="Credencial d'animadora">
+        <div class="id-avatar" aria-hidden="true">
+          <svg viewBox="0 0 60 60" width="48" height="48">
+            <circle cx="30" cy="24" r="11" fill="#2D1B4E" />
+            <path d="M14 52 C14 40 46 40 46 52 Z" fill="#6336A3" />
+            <circle cx="26" cy="24" r="2" fill="#FAF7FF" />
+            <circle cx="34" cy="24" r="2" fill="#FAF7FF" />
+            <path d="M26 29 Q30 33 34 29" fill="none" stroke="#FAF7FF" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Llapis d'animadora -->
+            <path d="M44 12 L52 20 L48 24 L40 16 Z" fill="#9B72CF" stroke="#2D1B4E" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="id-meta">
+          <span class="id-tag">Credencial oficial · #001</span>
+          <h3>Jin</h3>
+          <p>Animadora · Dia 1 a l'estudi</p>
+        </div>
+      </div>
+
+      <!-- Mini lliçó 1 -->
+      <div class="card">
+        <div class="lesson-title">
+          <span>Mini-lliçó 1: Squash &amp; Stretch</span>
+          <span id="speed-label" class="pill-badge">1.0x</span>
+        </div>
+        <div class="canvas-box">
+          <canvas id="bounce-canvas" class="bounce-canvas" aria-label="Animació d'una pilota lila que bota amb squash i stretch"></canvas>
+        </div>
+        <label class="slider-row" for="timing-slider">
+          <span>Timing</span>
+          <input id="timing-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+          <span>Ràpid</span>
+        </label>
+      </div>
+
+      <!-- Mini lliçó 2 -->
+      <div class="card">
+        <div class="lesson-title">
+          <span>Mini-lliçó 2: Flipbook (4 fotogrames)</span>
+          <span class="pill-badge" style="font-size:0.7rem;">Paper ceba actiu</span>
+        </div>
+
+        <div class="flipbook-stage">
+          <canvas id="onion-canvas" width="360" height="252" aria-hidden="true"></canvas>
+          <canvas id="draw-canvas" width="360" height="252" aria-label="Llenç per dibuixar el fotograma actual"></canvas>
+        </div>
+
+        <div class="frame-tabs" role="tablist" aria-label="Fotogrames del flipbook">
+          <button class="frame-tab active" type="button" data-frame="0">F1</button>
+          <button class="frame-tab" type="button" data-frame="1">F2</button>
+          <button class="frame-tab" type="button" data-frame="2">F3</button>
+          <button class="frame-tab" type="button" data-frame="3">F4</button>
+        </div>
+
+        <div class="flipbook-tools">
+          <button class="color-dot active" type="button" data-ink="#2D1B4E" style="background:#2D1B4E" aria-label="Color tinta fosca"></button>
+          <button class="color-dot" type="button" data-ink="#9B72CF" style="background:#9B72CF" aria-label="Color lila"></button>
+          <button id="clear-frame-btn" class="btn btn-soft" type="button">Esborrar</button>
+          <button id="play-flipbook-btn" class="btn btn-primary" type="button">Play ▶</button>
+        </div>
+
+        <button id="stop4-done-btn" class="btn btn-primary" type="button" style="margin-top:12px;">
+          Segellar Dia 1 i obrir el final 💜
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. FINAL -->
+    <section id="screen-finale" class="screen" aria-labelledby="finale-title">
+      <div class="topbar">
+        <button class="btn-back" type="button" data-go="map">← Mapa</button>
+        <h2 id="finale-title">El teu passaport</h2>
+        <span class="pill-badge">4 / 4 ✓</span>
+      </div>
+
+      <div class="card">
+        <p class="finale-message">Jin, no et conec tant com m'agradaria, però en dues hores he descobert que tens somnis enormes. Algun dia veurem el teu nom als crèdits d'una peli de Pixar. Fins llavors: guarda la guàrdia alta, no deixis mai de dibuixar i segueix viatjant. Aquí tens el mapa, la resta del camí és teu. 💜🥊🎬</p>
+
+        <div class="final-stamps-grid" aria-label="Passaport complet amb 4 segells">
+          <div class="final-stamp-card">
+            <span class="fs-icon" aria-hidden="true">🛏️</span>
+            <span class="fs-label">HABITACIÓ LILA ✓</span>
+          </div>
+          <div class="final-stamp-card">
+            <span class="fs-icon" aria-hidden="true">🌍</span>
+            <span class="fs-label">VOLTA AL MÓN ✓</span>
+          </div>
+          <div class="final-stamp-card">
+            <span class="fs-icon" aria-hidden="true">🥊</span>
+            <span class="fs-label">MUAY THAI ✓</span>
+          </div>
+          <div class="final-stamp-card">
+            <span class="fs-icon" aria-hidden="true">🎬</span>
+            <span class="fs-label">ANIMADORA ✓</span>
+          </div>
+        </div>
+
+        <button id="restart-trip-btn" class="btn btn-primary" type="button" style="margin-top:14px;">
+          Tornar a viatjar ✈️
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'jin_viatge_somnis_v1';
+      const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 6 tons de lila
+      const LILAC_SHADES = [
+        { hex: '#F3E8FF', name: 'Lila núvol' },
+        { hex: '#E9D8FD', name: 'Lavanda suau' },
+        { hex: '#D6BCFA', name: 'Lila pastís' },
+        { hex: '#C8A2C8', name: 'Lila clàssic' },
+        { hex: '#9B72CF', name: 'Ametista' },
+        { hex: '#5B378A', name: 'Pruna fosc' }
+      ];
+
+      const ROOM_LABELS = {
+        walls: 'Parets',
+        window: 'Finestra',
+        poster: 'Pòster',
+        bed: 'Llit',
+        desk: 'Escriptori',
+        plant: 'Planta',
+        lamp: 'Llum'
+      };
+
+      const COUNTRIES = [
+        { id: 'jp', name: 'Japó', flag: '🇯🇵', greet: 'Konnichiwa (こんにちは)', food: 'Ramen', tradition: 'Hanami (contemplar els cirerers florits)' },
+        { id: 'th', name: 'Tailàndia', flag: '🇹🇭', greet: 'Sawasdee (สวัสดี)', food: 'Pad Thai', tradition: 'Loy Krathong (fanals flotants al riu)' },
+        { id: 'mx', name: 'Mèxic', flag: '🇲🇽', greet: '¡Hola!', food: 'Tacos al pastor', tradition: 'Dia de Muertos (altars amb flors)' },
+        { id: 'it', name: 'Itàlia', flag: '🇮🇹', greet: 'Ciao!', food: 'Pizza napolitana', tradition: 'La passeggiata (passeig al vespre)' },
+        { id: 'ma', name: 'Marroc', flag: '🇲🇦', greet: 'Salam alaikum (السلام عليكم)', food: 'Tagine', tradition: 'Cerimònia del te a la menta' },
+        { id: 'is', name: 'Islàndia', flag: '🇮🇸', greet: 'Halló!', food: 'Skyr', tradition: 'Banys termals a l\'aire lliure' }
+      ];
+
+      const MT_MOVES = ['Jab', 'Creuat', 'Ganxo', 'Teep', 'Genoll', 'Colze', 'Low kick'];
+
+      function defaultState() {
+        return {
+          screen: 'invite',
+          inviteOpened: false,
+          completed: { 1: false, 2: false, 3: false, 4: false },
+          room: {
+            colors: {
+              walls: '#E9D8FD',
+              window: '#C8A2C8',
+              poster: '#9B72CF',
+              bed: '#9B72CF',
+              desk: '#C8A2C8',
+              plant: '#9B72CF',
+              lamp: '#E9D8FD'
+            },
+            fairyLights: true
+          },
+          visitedCountries: [],
+          flipbook: ['', '', '', '']
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          return {
+            ...base,
+            ...parsed,
+            completed: { ...base.completed, ...(parsed.completed || {}) },
+            room: {
+              colors: { ...base.room.colors, ...(parsed.room?.colors || {}) },
+              fairyLights: parsed.room?.fairyLights !== undefined ? parsed.room.fairyLights : true
+            },
+            visitedCountries: Array.isArray(parsed.visitedCountries) ? parsed.visitedCountries : [],
+            flipbook: Array.isArray(parsed.flipbook) && parsed.flipbook.length === 4 ? parsed.flipbook : ['', '', '', '']
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      // ---------------- NAVEGACIÓ ----------------
+      const screens = {
+        invite: document.getElementById('screen-invite'),
+        map: document.getElementById('screen-map'),
+        stop1: document.getElementById('screen-stop1'),
+        stop2: document.getElementById('screen-stop2'),
+        stop3: document.getElementById('screen-stop3'),
+        stop4: document.getElementById('screen-stop4'),
+        finale: document.getElementById('screen-finale')
+      };
+
+      function goTo(name) {
+        if (name !== 'stop3') pauseMuayThai();
+        if (name !== 'stop4') stopFlipbookPlay();
+
+        Object.entries(screens).forEach(([k, el]) => {
+          el.classList.toggle('active', k === name);
+        });
+        state.screen = name;
+        saveState();
+
+        if (name === 'map') renderMap();
+        if (name === 'stop1') renderRoom();
+        if (name === 'stop2') renderWorld();
+        if (name === 'stop4') {
+          startBounceLoop();
+          loadFlipbookFrame(currentFrame);
+        } else {
+          stopBounceLoop();
+        }
+        if (name === 'finale') startConfetti();
+        else stopConfetti();
+
+        window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+      }
+
+      document.querySelectorAll('[data-go]').forEach((btn) => {
+        btn.addEventListener('click', () => goTo(btn.dataset.go));
+      });
+
+      // ---------------- 1. INVITACIÓ ----------------
+      const envelopeBtn = document.getElementById('envelope-btn');
+      const envelopeHint = document.getElementById('envelope-hint');
+      const boardingPass = document.getElementById('boarding-pass');
+
+      // Codi de barres decoratiu
+      const barcodeEl = document.getElementById('barcode');
+      [3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 4, 1, 2, 2, 3, 1, 2, 4, 1, 2].forEach((w) => {
+        const bar = document.createElement('span');
+        bar.style.width = `${w}px`;
+        barcodeEl.appendChild(bar);
+      });
+
+      function openInvitation() {
+        state.inviteOpened = true;
+        saveState();
+        envelopeBtn.classList.add('opened');
+        envelopeBtn.setAttribute('aria-expanded', 'true');
+        envelopeHint.hidden = true;
+        boardingPass.classList.add('visible');
+      }
+
+      envelopeBtn.addEventListener('click', openInvitation);
+      document.getElementById('board-btn').addEventListener('click', () => goTo('map'));
+
+      // ---------------- 2. MAPA DE RUTA ----------------
+      const mapProgressPill = document.getElementById('map-progress-pill');
+      const mapFinaleBtn = document.getElementById('map-finale-btn');
+
+      function isUnlocked(stopNum) {
+        if (stopNum === 1) return true;
+        return Boolean(state.completed[stopNum - 1]);
+      }
+
+      function renderMap() {
+        const doneCount = [1, 2, 3, 4].filter((n) => state.completed[n]).length;
+        mapProgressPill.textContent = `${doneCount} / 4`;
+
+        document.querySelectorAll('.stop-node').forEach((node) => {
+          const n = Number(node.dataset.stop);
+          const done = Boolean(state.completed[n]);
+          const unlocked = isUnlocked(n);
+          const badge = node.querySelector('.stop-badge');
+
+          node.disabled = !unlocked;
+          node.classList.toggle('completed', done);
+          node.classList.toggle('unlocked', unlocked && !done);
+
+          if (done) {
+            badge.className = 'stop-badge ink-stamp';
+            badge.textContent = 'Segellat ✓';
+          } else if (unlocked) {
+            badge.className = 'stop-badge pill-badge';
+            badge.textContent = 'Entrar →';
+          } else {
+            badge.className = 'stop-badge';
+            badge.textContent = '🔒';
+          }
+        });
+
+        mapFinaleBtn.hidden = doneCount < 4;
+      }
+
+      document.querySelectorAll('.stop-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          const n = Number(node.dataset.stop);
+          if (isUnlocked(n)) goTo(`stop${n}`);
+        });
+      });
+
+      mapFinaleBtn.addEventListener('click', () => goTo('finale'));
+
+      // ---------------- 3. PARADA 1: HABITACIÓ ----------------
+      let selectedPart = 'bed';
+      let activeShade = LILAC_SHADES[4].hex;
+      const roomSvg = document.getElementById('room-svg');
+      const shadeBar = document.getElementById('shade-bar');
+      const selectedLabel = document.getElementById('room-selected-label');
+      const fairyBtn = document.getElementById('fairy-toggle-btn');
+
+      LILAC_SHADES.forEach((shade, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shade-btn${idx === 4 ? ' active' : ''}`;
+        btn.style.background = shade.hex;
+        btn.setAttribute('aria-label', `Color ${shade.name}`);
+        btn.addEventListener('click', () => {
+          activeShade = shade.hex;
+          shadeBar.querySelectorAll('.shade-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.room.colors[selectedPart] = activeShade;
+          saveState();
+          renderRoom();
+        });
+        shadeBar.appendChild(btn);
+      });
+
+      function applyPartColor(part, hex) {
+        const g = document.getElementById(`el-${part}`);
+        if (!g) return;
+        if (part === 'walls') {
+          const rects = g.querySelectorAll('rect');
+          if (rects[0]) rects[0].setAttribute('fill', hex);
+          if (rects[1]) rects[1].setAttribute('fill', hex === '#5B378A' ? '#4B2482' : hex);
+        } else if (part === 'window') {
+          g.querySelector('rect')?.setAttribute('fill', hex);
+        } else if (part === 'poster') {
+          g.querySelector('rect')?.setAttribute('fill', hex);
+        } else if (part === 'bed') {
+          const rects = g.querySelectorAll('rect');
+          if (rects[3]) rects[3].setAttribute('fill', hex);
+        } else if (part === 'desk') {
+          g.querySelector('rect')?.setAttribute('fill', hex);
+        } else if (part === 'plant') {
+          g.querySelector('path')?.setAttribute('fill', hex);
+        } else if (part === 'lamp') {
+          g.querySelectorAll('path')[1]?.setAttribute('fill', hex);
+        }
+      }
+
+      function renderRoom() {
+        Object.entries(state.room.colors).forEach(([part, hex]) => applyPartColor(part, hex));
+        roomSvg.querySelectorAll('.room-el').forEach((el) => {
+          el.classList.toggle('selected', el.dataset.part === selectedPart);
+        });
+        selectedLabel.textContent = `Element seleccionat: ${ROOM_LABELS[selectedPart]} · Tria un to lila:`;
+        roomSvg.classList.toggle('fairy-on', state.room.fairyLights);
+        roomSvg.classList.toggle('fairy-off', !state.room.fairyLights);
+        fairyBtn.setAttribute('aria-pressed', String(state.room.fairyLights));
+      }
+
+      roomSvg.querySelectorAll('.room-el').forEach((el) => {
+        const pick = (e) => {
+          e.stopPropagation();
+          selectedPart = el.dataset.part;
+          state.room.colors[selectedPart] = activeShade;
+          saveState();
+          renderRoom();
+        };
+        el.addEventListener('click', pick);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick(e);
+          }
+        });
+      });
+
+      fairyBtn.addEventListener('click', () => {
+        state.room.fairyLights = !state.room.fairyLights;
+        saveState();
+        renderRoom();
+      });
+
+      document.getElementById('all-lilac-btn').addEventListener('click', () => {
+        state.room.colors = {
+          walls: '#E9D8FD',
+          window: '#C8A2C8',
+          poster: '#9B72CF',
+          bed: '#9B72CF',
+          desk: '#D6BCFA',
+          plant: '#C8A2C8',
+          lamp: '#F3E8FF'
+        };
+        saveState();
+        renderRoom();
+      });
+
+      document.getElementById('stop1-done-btn').addEventListener('click', () => {
+        state.completed[1] = true;
+        saveState();
+        goTo('map');
+      });
+
+      // ---------------- 4. PARADA 2: VOLTA AL MÓN ----------------
+      const passportDots = document.getElementById('passport-dots');
+      const countryGrid = document.getElementById('country-grid');
+      const worldCountPill = document.getElementById('world-count-pill');
+      const stop2DoneBtn = document.getElementById('stop2-done-btn');
+
+      function renderWorld() {
+        const visited = new Set(state.visitedCountries);
+        worldCountPill.textContent = `${visited.size} / 6`;
+
+        passportDots.innerHTML = '';
+        COUNTRIES.forEach((c) => {
+          const span = document.createElement('span');
+          span.className = `p-stamp${visited.has(c.id) ? ' stamped' : ''}`;
+          span.title = c.name;
+          span.textContent = visited.has(c.id) ? c.flag : '•';
+          passportDots.appendChild(span);
+        });
+
+        countryGrid.innerHTML = '';
+        COUNTRIES.forEach((c) => {
+          const isVisited = visited.has(c.id);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `flip-card${isVisited ? ' flipped' : ''}`;
+          card.setAttribute('aria-pressed', String(isVisited));
+          card.setAttribute('aria-label', `${c.name}. Toca per girar la targeta.`);
+          card.innerHTML = `
+            <div class="flip-inner">
+              <div class="flip-face flip-front">
+                <span class="flag" aria-hidden="true">${c.flag}</span>
+                <span class="cname">${c.name}</span>
+                <span class="ctap">Toca per viatjar</span>
+              </div>
+              <div class="flip-face flip-back">
+                <div class="c-head">
+                  <span>${c.flag} ${c.name}</span>
+                  <span aria-hidden="true">✓</span>
+                </div>
+                <div>
+                  <p><strong>Hola:</strong> ${c.greet}</p>
+                  <p><strong>Plat:</strong> ${c.food}</p>
+                  <p><strong>Tradició:</strong> ${c.tradition}</p>
+                </div>
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (!visited.has(c.id)) {
+              state.visitedCountries.push(c.id);
+              if (state.visitedCountries.length === COUNTRIES.length) {
+                state.completed[2] = true;
+              }
+              saveState();
+              renderWorld();
+            } else {
+              card.classList.toggle('flipped');
+            }
+          });
+          countryGrid.appendChild(card);
+        });
+
+        if (visited.size === COUNTRIES.length) {
+          state.completed[2] = true;
+          saveState();
+          stop2DoneBtn.hidden = false;
+        } else {
+          stop2DoneBtn.hidden = true;
+        }
+      }
+
+      stop2DoneBtn.addEventListener('click', () => goTo('map'));
+
+      // ---------------- 5. PARADA 3: MUAY THAI ----------------
+      const ROUND_SEC = 30;
+      const REST_SEC = 10;
+      const TOTAL_ROUNDS = 3;
+      const CIRCUMFERENCE = 2 * Math.PI * 68;
+
+      let mtState = {
+        running: false,
+        round: 1,
+        isRest: false,
+        secondsLeft: ROUND_SEC,
+        finished: false,
+        intervalId: null
+      };
+      let audioCtx = null;
+
+      const mtPhaseEl = document.getElementById('mt-phase');
+      const mtTimerEl = document.getElementById('mt-timer');
+      const mtCircleEl = document.getElementById('mt-progress-circle');
+      const mtComboEl = document.getElementById('mt-combo');
+      const mtStartBtn = document.getElementById('mt-start-btn');
+
+      function playBeep(freq = 660, duration = 0.11) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch {}
+      }
+
+      function vibratePulse(ms = 65) {
+        try {
+          if ('vibrate' in navigator) navigator.vibrate(ms);
+        } catch {}
+      }
+
+      function nextCombo() {
+        const a = MT_MOVES[Math.floor(Math.random() * MT_MOVES.length)];
+        let b = MT_MOVES[Math.floor(Math.random() * MT_MOVES.length)];
+        if (b === a) b = MT_MOVES[(MT_MOVES.indexOf(a) + 2) % MT_MOVES.length];
+        mtComboEl.textContent = `${a} + ${b}`;
+        mtComboEl.classList.remove('combo-pop');
+        void mtComboEl.offsetWidth;
+        mtComboEl.classList.add('combo-pop');
+        playBeep(680, 0.1);
+        vibratePulse(65);
+      }
+
+      function renderMuayThai() {
+        const total = mtState.isRest ? REST_SEC : ROUND_SEC;
+        const ratio = Math.max(0, mtState.secondsLeft / total);
+        mtCircleEl.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
+        mtTimerEl.textContent = `00:${String(mtState.secondsLeft).padStart(2, '0')}`;
+
+        if (mtState.finished) {
+          mtPhaseEl.textContent = 'Entrenament completat! 🥊';
+          mtStartBtn.textContent = 'Completat ✓';
+          mtStartBtn.disabled = true;
+        } else {
+          mtStartBtn.disabled = false;
+          mtPhaseEl.textContent = mtState.isRest
+            ? `Descans · Següent assalt ${mtState.round + 1}/${TOTAL_ROUNDS}`
+            : `Assalt ${mtState.round} / ${TOTAL_ROUNDS}`;
+          mtStartBtn.textContent = mtState.running ? 'Pausa ⏸' : 'Començar ▶';
+        }
+      }
+
+      function tickMuayThai() {
+        if (!mtState.running) return;
+        mtState.secondsLeft -= 1;
+
+        if (mtState.secondsLeft <= 0) {
+          if (!mtState.isRest) {
+            if (mtState.round >= TOTAL_ROUNDS) {
+              mtState.running = false;
+              mtState.finished = true;
+              mtState.secondsLeft = 0;
+              clearInterval(mtState.intervalId);
+              mtComboEl.textContent = 'Guàrdia impecable, campiona! 🏆';
+              playBeep(880, 0.25);
+              vibratePulse(160);
+              state.completed[3] = true;
+              saveState();
+              renderMuayThai();
+              return;
+            }
+            mtState.isRest = true;
+            mtState.secondsLeft = REST_SEC;
+            mtComboEl.textContent = 'Respira fons · Descans 💧';
+            playBeep(440, 0.2);
+            vibratePulse(100);
+          } else {
+            mtState.isRest = false;
+            mtState.round += 1;
+            mtState.secondsLeft = ROUND_SEC;
+            nextCombo();
+          }
+        } else if (!mtState.isRest) {
+          const elapsed = ROUND_SEC - mtState.secondsLeft;
+          if (elapsed > 0 && elapsed % 3 === 0) {
+            nextCombo();
+          }
+        }
+        renderMuayThai();
+      }
+
+      function pauseMuayThai() {
+        if (mtState.running) {
+          mtState.running = false;
+          clearInterval(mtState.intervalId);
+          renderMuayThai();
+        }
+      }
+
+      mtStartBtn.addEventListener('click', () => {
+        if (mtState.finished) return;
+        if (mtState.running) {
+          pauseMuayThai();
+        } else {
+          mtState.running = true;
+          if (!mtState.isRest && mtState.secondsLeft === ROUND_SEC) {
+            nextCombo();
+          } else {
+            playBeep(520, 0.08);
+          }
+          clearInterval(mtState.intervalId);
+          mtState.intervalId = setInterval(tickMuayThai, 1000);
+          renderMuayThai();
+        }
+      });
+
+      document.getElementById('mt-reset-btn').addEventListener('click', () => {
+        clearInterval(mtState.intervalId);
+        mtState = { running: false, round: 1, isRest: false, secondsLeft: ROUND_SEC, finished: false, intervalId: null };
+        mtComboEl.textContent = 'Prepara la guàrdia! 🥊';
+        renderMuayThai();
+      });
+
+      document.getElementById('mt-done-btn').addEventListener('click', () => {
+        pauseMuayThai();
+        state.completed[3] = true;
+        saveState();
+        goTo('map');
+      });
+
+      renderMuayThai();
+
+      // ---------------- 6. PARADA 4: ANIMADORA ----------------
+      // Mini-lliçó 1: Bouncing ball amb squash & stretch
+      const bounceCanvas = document.getElementById('bounce-canvas');
+      const timingSlider = document.getElementById('timing-slider');
+      const speedLabel = document.getElementById('speed-label');
+      let bounceRaf = null;
+      let bouncePhase = 0;
+      let lastBounceTs = 0;
+      let timingSpeed = 1.0;
+
+      timingSlider.addEventListener('input', () => {
+        timingSpeed = parseFloat(timingSlider.value);
+        speedLabel.textContent = `${timingSpeed.toFixed(1)}x`;
+      });
+
+      function drawBounceFrame(ts) {
+        if (!lastBounceTs) lastBounceTs = ts;
+        const dt = Math.min(0.05, (ts - lastBounceTs) / 1000);
+        lastBounceTs = ts;
+
+        if (!REDUCED_MOTION) {
+          bouncePhase = (bouncePhase + dt * 1.15 * timingSpeed) % 1;
+        }
+
+        const rect = bounceCanvas.getBoundingClientRect();
+        const w = Math.max(260, rect.width || 320);
+        const h = 148;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        if (bounceCanvas.width !== w * dpr || bounceCanvas.height !== h * dpr) {
+          bounceCanvas.width = w * dpr;
+          bounceCanvas.height = h * dpr;
+        }
+
+        const ctx = bounceCanvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const groundY = h - 22;
+        const topY = 30;
+        const r = 18;
+
+        // Trajectòria parabòlica |sin|
+        const u = Math.sin(bouncePhase * Math.PI); // 0 al terra, 1 al pic
+        const y = groundY - r - u * (groundY - topY - r);
+        const x = w / 2;
+
+        // Squash al terra, stretch en caiguda/pujada ràpida
+        let sx = 1;
+        let sy = 1;
+        if (u < 0.14) {
+          const impact = (0.14 - u) / 0.14;
+          sx = 1 + 0.34 * impact;
+          sy = 1 - 0.30 * impact;
+        } else if (u < 0.68) {
+          sx = 0.88;
+          sy = 1.14;
+        }
+
+        // Línia de terra i ombra
+        ctx.strokeStyle = '#E9D8FD';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(24, groundY);
+        ctx.lineTo(w - 24, groundY);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(45, 27, 78, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(x, groundY + 3, r * (1.25 - 0.55 * u), 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pilota lila amb brillantor
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(sx, sy);
+        const grad = ctx.createRadialGradient(-5, -6, 3, 0, 0, r);
+        grad.addColorStop(0, '#F3E8FF');
+        grad.addColorStop(0.45, '#9B72CF');
+        grad.addColorStop(1, '#4B2482');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+        bounceRaf = requestAnimationFrame(drawBounceFrame);
+      }
+
+      function startBounceLoop() {
+        if (bounceRaf) return;
+        lastBounceTs = 0;
+        bounceRaf = requestAnimationFrame(drawBounceFrame);
+      }
+
+      function stopBounceLoop() {
+        if (bounceRaf) {
+          cancelAnimationFrame(bounceRaf);
+          bounceRaf = null;
+        }
+      }
+
+      // Mini-lliçó 2: Flipbook de 4 fotogrames amb paper ceba
+      const drawCanvas = document.getElementById('draw-canvas');
+      const onionCanvas = document.getElementById('onion-canvas');
+      const drawCtx = drawCanvas.getContext('2d');
+      const onionCtx = onionCanvas.getContext('2d');
+      const playFlipBtn = document.getElementById('play-flipbook-btn');
+
+      let currentFrame = 0;
+      let inkColor = '#2D1B4E';
+      let isDrawing = false;
+      let playTimer = null;
+
+      function paintImageOnCtx(ctx, dataUrl) {
+        ctx.clearRect(0, 0, 360, 252);
+        if (!dataUrl) return;
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, 360, 252);
+        img.src = dataUrl;
+      }
+
+      function loadFlipbookFrame(idx) {
+        currentFrame = idx;
+        document.querySelectorAll('.frame-tab').forEach((tab) => {
+          tab.classList.toggle('active', Number(tab.dataset.frame) === idx);
+        });
+        paintImageOnCtx(drawCtx, state.flipbook[idx]);
+        if (idx > 0 && !playTimer) {
+          paintImageOnCtx(onionCtx, state.flipbook[idx - 1]);
+        } else {
+          onionCtx.clearRect(0, 0, 360, 252);
+        }
+      }
+
+      function saveCurrentFrame() {
+        state.flipbook[currentFrame] = drawCanvas.toDataURL('image/png');
+        saveState();
+      }
+
+      function canvasCoords(e) {
+        const rect = drawCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * 360,
+          y: ((e.clientY - rect.top) / rect.height) * 252
+        };
+      }
+
+      drawCanvas.addEventListener('pointerdown', (e) => {
+        if (playTimer) return;
+        isDrawing = true;
+        drawCanvas.setPointerCapture(e.pointerId);
+        const { x, y } = canvasCoords(e);
+        drawCtx.strokeStyle = inkColor;
+        drawCtx.lineWidth = 5;
+        drawCtx.lineCap = 'round';
+        drawCtx.lineJoin = 'round';
+        drawCtx.beginPath();
+        drawCtx.moveTo(x, y);
+        drawCtx.lineTo(x + 0.1, y + 0.1);
+        drawCtx.stroke();
+      });
+
+      drawCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        const { x, y } = canvasCoords(e);
+        drawCtx.lineTo(x, y);
+        drawCtx.stroke();
+      });
+
+      function endStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        saveCurrentFrame();
+      }
+
+      drawCanvas.addEventListener('pointerup', endStroke);
+      drawCanvas.addEventListener('pointercancel', endStroke);
+
+      document.querySelectorAll('.frame-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          stopFlipbookPlay();
+          loadFlipbookFrame(Number(tab.dataset.frame));
+        });
+      });
+
+      document.querySelectorAll('.color-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          inkColor = dot.dataset.ink;
+          document.querySelectorAll('.color-dot').forEach((d) => d.classList.remove('active'));
+          dot.classList.add('active');
+        });
+      });
+
+      document.getElementById('clear-frame-btn').addEventListener('click', () => {
+        stopFlipbookPlay();
+        drawCtx.clearRect(0, 0, 360, 252);
+        state.flipbook[currentFrame] = '';
+        saveState();
+      });
+
+      function stopFlipbookPlay() {
+        if (!playTimer) return;
+        clearInterval(playTimer);
+        playTimer = null;
+        playFlipBtn.textContent = 'Play ▶';
+        loadFlipbookFrame(currentFrame);
+      }
+
+      playFlipBtn.addEventListener('click', () => {
+        if (playTimer) {
+          stopFlipbookPlay();
+          return;
+        }
+        onionCtx.clearRect(0, 0, 360, 252);
+        let f = 0;
+        playFlipBtn.textContent = 'Aturar ⏹';
+        paintImageOnCtx(drawCtx, state.flipbook[0]);
+        playTimer = setInterval(() => {
+          f = (f + 1) % 4;
+          paintImageOnCtx(drawCtx, state.flipbook[f]);
+        }, 180);
+      });
+
+      document.getElementById('stop4-done-btn').addEventListener('click', () => {
+        stopFlipbookPlay();
+        state.completed[4] = true;
+        saveState();
+        goTo('finale');
+      });
+
+      // ---------------- 7. FINAL I CONFETI ----------------
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      let confettiRaf = null;
+      let particles = [];
+
+      function startConfetti() {
+        if (REDUCED_MOTION) return;
+        confettiCanvas.classList.add('active');
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const colors = ['#E9D8FD', '#C8A2C8', '#9B72CF', '#FFFFFF', '#FDE68A'];
+        particles = Array.from({ length: 70 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * confettiCanvas.height * 0.7,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 5,
+          vy: 1.5 + Math.random() * 2.2,
+          vx: -1 + Math.random() * 2,
+          rot: Math.random() * Math.PI * 2,
+          vr: -0.06 + Math.random() * 0.12,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        const ctx = confettiCanvas.getContext('2d');
+        const step = () => {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            if (p.y > confettiCanvas.height + 20) {
+              p.y = -15;
+              p.x = Math.random() * confettiCanvas.width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          confettiRaf = requestAnimationFrame(step);
+        };
+        if (!confettiRaf) confettiRaf = requestAnimationFrame(step);
+      }
+
+      function stopConfetti() {
+        confettiCanvas.classList.remove('active');
+        if (confettiRaf) {
+          cancelAnimationFrame(confettiRaf);
+          confettiRaf = null;
+        }
+      }
+
+      document.getElementById('restart-trip-btn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = defaultState();
+        envelopeBtn.classList.remove('opened');
+        envelopeBtn.setAttribute('aria-expanded', 'false');
+        envelopeHint.hidden = false;
+        boardingPass.classList.remove('visible');
+        mtState = { running: false, round: 1, isRest: false, secondsLeft: ROUND_SEC, finished: false, intervalId: null };
+        mtComboEl.textContent = 'Prepara la guàrdia! 🥊';
+        renderMuayThai();
+        goTo('invite');
+      });
+
+      // ---------------- PWA: SERVICE WORKER, INSTALL & OFFLINE ----------------
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        });
+      }
+
+      const offlineEl = document.getElementById('offline-indicator');
+      const syncOnline = () => { offlineEl.hidden = navigator.onLine; };
+      window.addEventListener('online', syncOnline);
+      window.addEventListener('offline', syncOnline);
+      syncOnline();
+
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('install-btn');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone) installBtn.hidden = false;
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.hidden = true;
+        deferredPrompt = null;
+      });
+
+      // ---------------- RESTAURAR ESTAT INICIAL ----------------
+      if (state.inviteOpened) openInvitation();
+      renderRoom();
+      goTo(state.screen in screens ? state.screen : 'invite');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#5B378A" />
+      <stop offset="100%" stop-color="#2D1B4E" />
+    </radialGradient>
+    <linearGradient id="plane" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#E9D8FD" />
+      <stop offset="100%" stop-color="#C8A2C8" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background for maskable safe zone -->
+  <rect width="512" height="512" fill="url(#bg)" />
+  <!-- Soft orbit ring inside safe zone -->
+  <circle cx="256" cy="256" r="158" fill="none" stroke="#9B72CF" stroke-width="6" stroke-dasharray="14 14" opacity="0.7" />
+  <!-- Decorative stars -->
+  <circle cx="154" cy="166" r="7" fill="#E9D8FD" opacity="0.9" />
+  <circle cx="358" cy="150" r="5" fill="#C8A2C8" opacity="0.85" />
+  <circle cx="348" cy="352" r="8" fill="#E9D8FD" opacity="0.85" />
+  <path d="M164 334 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6z" fill="#E9D8FD" />
+  <!-- Paper airplane inside central 70% safe zone -->
+  <path d="M364 166 L142 254 L224 288 L322 204 L248 302 L308 334 Z" fill="url(#plane)" />
+  <path d="M224 288 L234 352 L274 316 Z" fill="#9B72CF" />
+</svg>
