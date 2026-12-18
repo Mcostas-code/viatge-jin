@@ -1,5 +1,5 @@
 // Cache versionada per funcionar 100% sense connexió
-const CACHE_NAME = 'viatge-jin-v1';
+const CACHE_NAME = 'viatge-jin-v2';
 const ASSETS = [
   './',
   './index.html',
